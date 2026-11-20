@@ -106,39 +106,75 @@ class FaultKnowledgeBase:
         return cases
 
     def _query_keyword(self, symptom_text: str, n_results: int) -> list[dict]:
-        """关键词匹配检索（离线可用）"""
-        # 从症状描述中提取关键词
-        keywords = set()
-        for word in symptom_text.replace("\n", " ").split():
-            # 提取传感器名称和数值关键词
-            word_lower = word.lower().strip("：:，,。（）()")
-            if word_lower:
-                keywords.add(word_lower)
+        """多信号加权离线检索：传感器集合特异性 + 设备类型 + 异常方向 + 中文 2-gram/特征词。"""
+        import re
+
+        text_lower = symptom_text.lower()
+        known_sensors = ("temperature", "vibration", "pressure", "rpm")
+        query_sensors = {s for s in known_sensors if s in text_lower}
+
+        # 提取查询中的异常方向信号
+        q_high = bool(re.search(r"超过上限|升高|偏高|过高|超压|上升|突增|超速|过热", symptom_text))
+        q_low = bool(re.search(r"低于下限|下降|不足|过低|跌落|跌破|归零|偏低|低温", symptom_text))
+        q_invalid = bool(re.search(r"无效|nan|非有限|冻结|丢包|跳变", text_lower))
+
+        # 先剔除固定模板短语，避免切出“过上”“于下”等模板噪音 2-gram
+        clean_text = re.sub(r"出现以下异常|出现异常|超过上限|低于下限|设备|读数", " ", symptom_text)
+        zh_runs = re.findall(r"[\u4e00-\u9fff]{2,}", clean_text)
+        q_bigrams = set()
+        for run in zh_runs:
+            for i in range(len(run) - 1):
+                q_bigrams.add(run[i : i + 2])
 
         scored = []
-        for case in self.cases:
-            score = 0
-            case_text = f"{case['fault_type']} {case['symptoms']} {' '.join(case['affected_sensors'])}"
+        for idx, case in enumerate(self.cases):
+            score = 0.0
+            case_sensors = set(case.get("affected_sensors", []))
 
-            # 传感器匹配
-            for sensor in case["affected_sensors"]:
-                if sensor in symptom_text.lower():
-                    score += 3
+            # 1. 传感器集合匹配（命中数 + Jaccard 特异性，兼顾复合故障与单测点精确匹配）
+            if query_sensors:
+                inter = query_sensors & case_sensors
+                if inter:
+                    jaccard = len(inter) / len(query_sensors | case_sensors)
+                    score += len(inter) * 3.0 + jaccard * 2.0
 
-            # 症状关键词匹配
-            symptoms_keywords = case["symptoms"].replace("，", " ").replace("(", " ").replace(")", " ").split()
-            for kw in symptoms_keywords:
-                kw = kw.strip("，。、()（）")
-                if len(kw) >= 2 and kw in symptom_text:
-                    score += 2
+            # 2. 设备类型匹配
+            for dev in case.get("device_types", []):
+                if dev.lower() in text_lower:
+                    score += 2.0
+                    break
 
-            # 故障类型关键词
+            # 3. 异常方向一致性
+            sym = case["symptoms"]
+            c_high = bool(re.search(r">|超过上限|升高|偏高|过高|超压|上升|突增|超速|过热|增大|加剧", sym))
+            c_low = bool(re.search(r"<|低于下限|下降|不足|过低|跌落|跌破|归零|偏低|低温", sym))
+            c_invalid = bool(re.search(r"无效|nan|非有限|冻结|跳变|归零", sym.lower()))
+
+            if q_high and c_high:
+                score += 2.0
+            elif q_high and c_low and not c_high:
+                score -= 2.5
+
+            if q_low and c_low:
+                score += 2.0
+            elif q_low and c_high and not c_low:
+                score -= 2.5
+
+            if q_invalid and c_invalid:
+                score += 4.0
+
+            # 4. 故障类型直接命中
             for char_group in case["fault_type"].split("/"):
-                if char_group in symptom_text:
-                    score += 5
+                if char_group and char_group in symptom_text:
+                    score += 8.0
+
+            # 5. 中文 2-gram 细粒度匹配（故障类型 + 症状 + 根因）
+            if q_bigrams:
+                case_blob = f"{case['fault_type']} {case['symptoms']} {case['root_cause']}"
+                hits = sum(1 for bg in q_bigrams if bg in case_blob)
+                score += min(hits * 1.2, 10.0)
 
             if score > 0:
-                # 构造与 chromadb 模式一致的文档格式
                 doc_text = (
                     f"故障类型: {case['fault_type']}\n"
                     f"症状表现: {case['symptoms']}\n"
@@ -152,12 +188,14 @@ class FaultKnowledgeBase:
                     "affected_sensors": ",".join(case["affected_sensors"]),
                     "solution": case["solution"],
                     "document": doc_text,
-                    "distance": max(0.01, 1.0 - score * 0.1),  # 分数转距离
-                    "score": score,
+                    "distance": round(max(0.01, 1.0 - min(score, 15.0) / 15.5), 4),
+                    "score": round(score, 3),
+                    "_order": idx,
                 })
 
-        # 按分数降序排列
-        scored.sort(key=lambda x: x["score"], reverse=True)
+        scored.sort(key=lambda x: (-x["score"], x["_order"]))
+        for item in scored:
+            item.pop("_order", None)
         return scored[:n_results] if scored else [self._default_case()]
 
     def _default_case(self) -> dict:

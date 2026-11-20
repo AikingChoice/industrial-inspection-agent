@@ -78,5 +78,325 @@
     "severity": "中",
     "affected_sensors": ["temperature", "vibration", "pressure", "rpm"],
     "device_types": ["CNC-Machine", "RoboticArm"]
+  },
+  {
+    "id": "F009",
+    "fault_type": "主轴动平衡失调",
+    "symptoms": "高转速下振动值显著超过上限(>14mm/s)，转速正常",
+    "root_cause": "刀柄偏心、夹头污染或主轴组件动平衡失效",
+    "solution": "1. 拆卸并清洁刀柄与主轴锥孔 2. 校验刀柄动平衡等级 3. 必要时进行现场动平衡校正",
+    "severity": "高",
+    "affected_sensors": ["vibration", "rpm"],
+    "device_types": ["CNC-Machine"]
+  },
+  {
+    "id": "F010",
+    "fault_type": "液压溢流阀卡滞",
+    "symptoms": "系统压力持续超过上限(>3.5MPa)，伴随油温升高",
+    "root_cause": "液压油污染导致溢流阀阀芯卡死或调压弹簧失效",
+    "solution": "1. 立即泄压停机 2. 拆洗溢流阀阀芯 3. 检测液压油清洁度并更换滤芯 4. 重新标定溢流压力",
+    "severity": "高",
+    "affected_sensors": ["pressure", "temperature"],
+    "device_types": ["CNC-Machine", "HydraulicStation"]
+  },
+  {
+    "id": "F011",
+    "fault_type": "机械臂谐波减速器背隙增大",
+    "symptoms": "机械臂重复定位抖动，振动超过上限(>12mm/s)，温度轻微升高",
+    "root_cause": "谐波减速器柔轮磨损或润滑脂干涸导致传动背隙超差",
+    "solution": "1. 测量各关节背隙与振动频谱 2. 补充或更换专用谐波润滑脂 3. 严重磨损时更换减速器总成",
+    "severity": "高",
+    "affected_sensors": ["vibration", "temperature"],
+    "device_types": ["RoboticArm"]
+  },
+  {
+    "id": "F012",
+    "fault_type": "伺服驱动器过热",
+    "symptoms": "机械臂或机床电柜温度超过上限(>85°C)，偶发转速跌落",
+    "root_cause": "电柜散热风扇停转、滤网堵塞或环境温度过高",
+    "solution": "1. 清理电柜防尘滤网 2. 检查散热风扇与空调工作状态 3. 核查驱动器负载率并记录报警码",
+    "severity": "高",
+    "affected_sensors": ["temperature", "rpm"],
+    "device_types": ["RoboticArm", "CNC-Machine"]
+  },
+  {
+    "id": "F013",
+    "fault_type": "主轴拉刀机构气压不足",
+    "symptoms": "气源压力低于下限(<0.8MPa)，换刀动作报警或夹紧力下降",
+    "root_cause": "三联件减压阀设定偏移、气源管路漏气或电磁阀内漏",
+    "solution": "1. 检查三联件压力表并重调减压阀 2. 排查快换接头漏气点 3. 检修换刀电磁阀",
+    "severity": "高",
+    "affected_sensors": ["pressure"],
+    "device_types": ["CNC-Machine"]
+  },
+  {
+    "id": "F014",
+    "fault_type": "变频器输出频率异常",
+    "symptoms": "主轴转速超过上限(>3500r/min)或低于下限(<500r/min)，温度正常",
+    "root_cause": "变频器参数漂移、编码器反馈丢脉冲或模拟量控制信号受干扰",
+    "solution": "1. 核对变频器频率上限与加减速参数 2. 检查编码器屏蔽线接地 3. 测试反馈脉冲波形",
+    "severity": "高",
+    "affected_sensors": ["rpm"],
+    "device_types": ["CNC-Machine", "Conveyor"]
+  },
+  {
+    "id": "F015",
+    "fault_type": "冷启动低温报警",
+    "symptoms": "温度低于下限(<15°C)，主轴启动阻力大",
+    "root_cause": "车间冬季低温导致润滑油黏度过高，未执行暖机程序直接满载运行",
+    "solution": "1. 执行低速暖机程序 15-20 分钟 2. 检查油箱加热器是否正常 3. 冬季更换低黏度润滑油",
+    "severity": "低",
+    "affected_sensors": ["temperature"],
+    "device_types": ["CNC-Machine", "HydraulicStation"]
+  },
+  {
+    "id": "F016",
+    "fault_type": "联轴器对中偏差",
+    "symptoms": "振动持续偏高(>12mm/s)，且随转速升高呈线性放大",
+    "root_cause": "电机与主轴或泵体联轴器同轴度超差、弹性垫磨损",
+    "solution": "1. 停机拆检联轴器弹性垫 2. 使用激光对中仪重新校正同轴度 3. 紧固底座地脚螺栓",
+    "severity": "中",
+    "affected_sensors": ["vibration", "rpm"],
+    "device_types": ["CNC-Machine", "AirCompressor"]
+  },
+  {
+    "id": "F017",
+    "fault_type": "刀具崩刃或剧烈磨损",
+    "symptoms": "切削过程中振动突增(>15mm/s)、转速瞬时跌落(<500r/min)、温度升高",
+    "root_cause": "刀具寿命到期未更换、工件硬质点冲击或切削液未对准刀尖",
+    "solution": "1. 立即暂停加工并检查刀片崩刃情况 2. 更换新刀具并校验刀补 3. 调整冷却喷嘴位置",
+    "severity": "高",
+    "affected_sensors": ["vibration", "rpm", "temperature"],
+    "device_types": ["CNC-Machine"]
+  },
+  {
+    "id": "F018",
+    "fault_type": "机械臂气动夹爪供气不足",
+    "symptoms": "机械臂气压低于下限(<0.8MPa)，抓取工件打滑或掉落风险",
+    "root_cause": "末端气管弯折磨损、真空发生器滤芯堵塞或气源压力波动",
+    "solution": "1. 检查末端拖链气管是否折扁漏气 2. 清理真空过滤器滤芯 3. 加装稳压储气罐",
+    "severity": "高",
+    "affected_sensors": ["pressure"],
+    "device_types": ["RoboticArm"]
+  },
+  {
+    "id": "F019",
+    "fault_type": "滚珠丝杠预紧失效",
+    "symptoms": "进给过程振动偏高(>12mm/s)，加工表面出现周期性振纹",
+    "root_cause": "丝杠螺母磨损、预紧力丧失或丝杠支撑轴承松动",
+    "solution": "1. 百分表检测丝杠轴向窜动量 2. 锁紧支撑轴承锁母 3. 必要时更换滚珠丝杠副",
+    "severity": "中",
+    "affected_sensors": ["vibration"],
+    "device_types": ["CNC-Machine"]
+  },
+  {
+    "id": "F020",
+    "fault_type": "冷却塔散热效率下降",
+    "symptoms": "多台设备冷却温度同步缓慢超过上限(>85°C)，单机泵运行正常",
+    "root_cause": "集中冷却水垢沉积、散热翅片积灰或冷却塔风机转速不足",
+    "solution": "1. 清洗换热器水垢与散热翅片 2. 检测循环水进出口温差 3. 检修冷却塔风机皮带",
+    "severity": "中",
+    "affected_sensors": ["temperature"],
+    "device_types": ["CNC-Machine", "HydraulicStation"]
+  },
+  {
+    "id": "F021",
+    "fault_type": "机械臂关节电机抱闸未完全释放",
+    "symptoms": "机械臂关节温度快速超过上限(>85°C)，伴随异常摩擦振动(>12mm/s)",
+    "root_cause": "抱闸供电电压不足(低于24V)或抱闸摩擦片卡滞未完全脱开",
+    "solution": "1. 断电后检测 24V 抱闸电源电压 2. 检查抱闸继电器触点 3. 拆检清理抱闸摩擦片",
+    "severity": "高",
+    "affected_sensors": ["temperature", "vibration"],
+    "device_types": ["RoboticArm"]
+  },
+  {
+    "id": "F022",
+    "fault_type": "液压泵吸空与气蚀",
+    "symptoms": "压力剧烈波动或低于下限(<0.8MPa)，伴随高频振动(>12mm/s)与刺耳异响",
+    "root_cause": "油箱液位过低、吸油过滤器堵塞或吸油管路漏气",
+    "solution": "1. 补充同型号液压油至标准液位 2. 更换吸油过滤器滤芯 3. 紧固吸油口法兰密封",
+    "severity": "高",
+    "affected_sensors": ["pressure", "vibration"],
+    "device_types": ["HydraulicStation", "CNC-Machine"]
+  },
+  {
+    "id": "F023",
+    "fault_type": "压缩机排气超压",
+    "symptoms": "气压持续超过上限(>3.5MPa)，安全阀频繁起跳",
+    "root_cause": "压力开关失灵、卸荷阀卡滞或下游用气阀门误关闭",
+    "solution": "1. 紧急停机并手动泄压 2. 校验压力开关与安全阀起跳值 3. 清洗卸荷阀控制气路",
+    "severity": "高",
+    "affected_sensors": ["pressure"],
+    "device_types": ["AirCompressor", "CNC-Machine"]
+  },
+  {
+    "id": "F024",
+    "fault_type": "压缩机润滑油超温",
+    "symptoms": "空压机温度超过上限(>85°C)，排气压力略降",
+    "root_cause": "油冷却器积灰、温控阀卡在旁通位或机油老化结焦",
+    "solution": "1. 吹扫油冷却器翅片 2. 检查并更换温控阀阀芯 3. 更换空压机专用合成油与油滤",
+    "severity": "高",
+    "affected_sensors": ["temperature", "pressure"],
+    "device_types": ["AirCompressor"]
+  },
+  {
+    "id": "F025",
+    "fault_type": "电机缺相运行",
+    "symptoms": "转速显著低于下限(<500r/min)，温度急剧上升(>85°C)，伴随低频嗡鸣与振动",
+    "root_cause": "接触器主触点烧蚀、熔断器一相熔断或电机接线盒断线",
+    "solution": "1. 立即切断主电源防止烧毁绕组 2. 万用表测量三相输入电压 3. 更换损坏的接触器或熔断器",
+    "severity": "高",
+    "affected_sensors": ["rpm", "temperature", "vibration"],
+    "device_types": ["CNC-Machine", "AirCompressor", "Conveyor"]
+  },
+  {
+    "id": "F026",
+    "fault_type": "编码器信号丢失",
+    "symptoms": "转速读数突降至低于下限(<500r/min)或归零，实际设备仍惯性运转",
+    "root_cause": "旋转编码器联轴器断裂、光栅盘油污或信号线断芯",
+    "solution": "1. 停机检查编码器联轴器是否断裂 2. 检测 A/B/Z 相脉冲信号 3. 更换编码器并重新回零",
+    "severity": "高",
+    "affected_sensors": ["rpm"],
+    "device_types": ["CNC-Machine", "RoboticArm"]
+  },
+  {
+    "id": "F027",
+    "fault_type": "底座地脚螺栓松动",
+    "symptoms": "设备低频整体振动超过上限(>12mm/s)，温度与压力正常",
+    "root_cause": "长期交变冲击导致地脚螺栓松脱或减振垫老化失效",
+    "solution": "1. 按对角顺序力矩扳手紧固地脚螺栓 2. 更换老化减振垫 3. 复测机床水平度",
+    "severity": "中",
+    "affected_sensors": ["vibration"],
+    "device_types": ["CNC-Machine", "RoboticArm", "AirCompressor"]
+  },
+  {
+    "id": "F028",
+    "fault_type": "机械臂末端工具超载",
+    "symptoms": "机械臂关节温度升高(>85°C)且转速低于下限(<500r/min)，伺服电流报警",
+    "root_cause": "夹具与工件总重超过额定负载或惯量参数配置偏小",
+    "solution": "1. 核对工件与夹具总质量及质心偏移 2. 重新标定负载惯量参数 3. 降低运行加速度",
+    "severity": "高",
+    "affected_sensors": ["temperature", "rpm"],
+    "device_types": ["RoboticArm"]
+  },
+  {
+    "id": "F029",
+    "fault_type": "气压传感器量程超限",
+    "symptoms": "压力读数高于上限(>3.5MPa)但机械压力表显示正常",
+    "root_cause": "压力变送器零点漂移、4-20mA 模拟量通道配置错误或受强电干扰",
+    "solution": "1. 对比现场机械压力表读数 2. 校验变送器 4-20mA 输出电流 3. 重新标定 PLC 量程",
+    "severity": "低",
+    "affected_sensors": ["pressure"],
+    "device_types": ["CNC-Machine", "RoboticArm", "AirCompressor"]
+  },
+  {
+    "id": "F030",
+    "fault_type": "主轴油气润滑压力过高",
+    "symptoms": "润滑管路压力超过上限(>3.5MPa)，主轴温升异常(>85°C)",
+    "root_cause": "油气分配器微孔堵塞导致背压升高，润滑油雾无法正常到达轴承",
+    "solution": "1. 拆洗油气分配器与微孔喷嘴 2. 检查压缩空气干燥器防止油水乳化 3. 复位压力报警",
+    "severity": "高",
+    "affected_sensors": ["pressure", "temperature"],
+    "device_types": ["CNC-Machine"]
+  },
+  {
+    "id": "F031",
+    "fault_type": "输送带跑偏与托辊卡阻",
+    "symptoms": "输送线转速低于下限(<500r/min)，伴随局部振动偏高(>12mm/s)",
+    "root_cause": "托辊轴承卡死、皮带跑偏蹭机架或物料堆积阻力过大",
+    "solution": "1. 停机清理卡料并更换卡死托辊 2. 调整改向滚筒纠偏 3. 检查减速机输出扭矩",
+    "severity": "中",
+    "affected_sensors": ["rpm", "vibration"],
+    "device_types": ["Conveyor"]
+  },
+  {
+    "id": "F032",
+    "fault_type": "减速机齿轮点蚀与断齿",
+    "symptoms": "齿轮箱振动急剧超过上限(>15mm/s)，伴随周期性敲击声与油温升高(>85°C)",
+    "root_cause": "长期超载冲击或齿轮油中混入金属磨屑引发齿面疲劳点蚀",
+    "solution": "1. 立即停机取油样做铁谱分析 2. 开箱检查齿轮啮合面与断齿情况 3. 更换受损齿轮副",
+    "severity": "高",
+    "affected_sensors": ["vibration", "temperature"],
+    "device_types": ["Conveyor", "CNC-Machine", "RoboticArm"]
+  },
+  {
+    "id": "F033",
+    "fault_type": "电磁阀线圈烧毁",
+    "symptoms": "执行机构气路压力低于下限(<0.8MPa)且无法建压",
+    "root_cause": "电磁阀线圈绝缘击穿、阀芯卡死导致持续通电过热烧毁",
+    "solution": "1. 测量电磁阀线圈阻值确认开路/短路 2. 更换同规格线圈或阀体 3. 检查压缩空气除水滤芯",
+    "severity": "中",
+    "affected_sensors": ["pressure"],
+    "device_types": ["RoboticArm", "CNC-Machine"]
+  },
+  {
+    "id": "F034",
+    "fault_type": "主轴冷却水套结垢",
+    "symptoms": "主轴高速运转时温度缓慢超过上限(>85°C)，冷却泵压力略高",
+    "root_cause": "长期使用未软化自来水导致水套内壁结垢，导热系数下降",
+    "solution": "1. 使用专用除垢剂循环清洗主轴水套 2. 更换去离子水或防锈冷却液 3. 建立季度水质巡检",
+    "severity": "中",
+    "affected_sensors": ["temperature", "pressure"],
+    "device_types": ["CNC-Machine"]
+  },
+  {
+    "id": "F035",
+    "fault_type": "伺服电机超速飞车保护",
+    "symptoms": "转速瞬间超过上限(>3500r/min)，触发驱动器过速停机",
+    "root_cause": "位置环/速度环 PID 增益过大引发振荡，或编码器相序接反",
+    "solution": "1. 检查电机 UVW 相序与编码器接线 2. 降低速度环比例增益并重新自整定 3. 复核超速保护阈值",
+    "severity": "高",
+    "affected_sensors": ["rpm"],
+    "device_types": ["RoboticArm", "CNC-Machine"]
+  },
+  {
+    "id": "F036",
+    "fault_type": "热电偶断偶或短路",
+    "symptoms": "温度读数跳变至极低(<15°C)或极大异常值，设备表面体感正常",
+    "root_cause": "热电偶测温探头断线、补偿导线接反或接线盒进水短路",
+    "solution": "1. 红外测温枪复核设备实际表面温度 2. 测量热电偶回路电阻 3. 更换探头并做好防水密封",
+    "severity": "低",
+    "affected_sensors": ["temperature"],
+    "device_types": ["CNC-Machine", "RoboticArm", "AirCompressor"]
+  },
+  {
+    "id": "F037",
+    "fault_type": "气动三联件油雾器缺油",
+    "symptoms": "气缸动作发涩伴随机械振动偏高(>12mm/s)，气压轻微波动",
+    "root_cause": "油雾器油杯干涸或滴油针阀堵塞，导致气缸活塞干摩擦",
+    "solution": "1. 补充透平油至刻度线 2. 调节油雾器滴油速率 3. 检查气缸活塞杆磨损情况",
+    "severity": "低",
+    "affected_sensors": ["vibration", "pressure"],
+    "device_types": ["RoboticArm", "CNC-Machine"]
+  },
+  {
+    "id": "F038",
+    "fault_type": "液压蓄能器氮气泄漏",
+    "symptoms": "系统压力在动作瞬间跌破下限(<0.8MPa)并剧烈脉动",
+    "root_cause": "蓄能器皮囊老化破损或充气阀芯慢漏，缓冲保压能力丧失",
+    "solution": "1. 泄压后用充氮工具检测蓄能器预充压力 2. 更换破损皮囊并按规范重充氮气 3. 测试压力脉动",
+    "severity": "中",
+    "affected_sensors": ["pressure"],
+    "device_types": ["HydraulicStation", "CNC-Machine"]
+  },
+  {
+    "id": "F039",
+    "fault_type": "主轴箱齿轮润滑油液位过低",
+    "symptoms": "主轴箱温度持续超过上限(>85°C)，中高转速下振动增大(>12mm/s)",
+    "root_cause": "油封渗漏导致箱体油位低于油窗下限，齿轮飞溅润滑不足",
+    "solution": "1. 停机检查油窗液位并排查轴端油封渗漏点 2. 更换老化油封 3. 补足规定牌号齿轮油",
+    "severity": "高",
+    "affected_sensors": ["temperature", "vibration"],
+    "device_types": ["CNC-Machine"]
+  },
+  {
+    "id": "F040",
+    "fault_type": "工业网关采集丢包与延迟",
+    "symptoms": "多测点读数冻结或出现无效/非有限值(NaN)，现场设备运行平稳",
+    "root_cause": "边缘网关内存泄漏、MQTT 网络抖动或 Modbus 轮询超时",
+    "solution": "1. 检查网关 CPU/内存与网络丢包率 2. 重启采集进程并核对 Modbus 从站地址 3. 启用本地断网缓存",
+    "severity": "低",
+    "affected_sensors": ["temperature", "vibration", "pressure", "rpm"],
+    "device_types": ["CNC-Machine", "RoboticArm", "AirCompressor", "HydraulicStation", "Conveyor"]
   }
 ]

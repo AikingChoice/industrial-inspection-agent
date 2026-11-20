@@ -78,7 +78,13 @@ class TestKnowledgeBase:
         return k
 
     def test_load_cases(self, kb):
-        assert len(kb.cases) == 8
+        assert len(kb.cases) >= 40
+
+    def test_query_direction_distinction(self, kb):
+        high_p = kb.query("设备 HydraulicStation-01 出现异常:\n- pressure 读数 4.2，超过上限 3.5\n- temperature 读数 91，超过上限 85")
+        low_p = kb.query("设备 RoboticArm-03 出现异常:\n- pressure 读数 0.4，低于下限 0.8，动作迟缓")
+        assert high_p[0]["fault_id"] == "F010"
+        assert any(r["fault_id"] in {"F003", "F018"} for r in low_p)
 
     def test_query_vibration(self, kb):
         results = kb.query("设备 CNC-Machine-01 出现异常:\n- vibration 读数 14.5，超过上限 12")
